@@ -2,6 +2,6 @@
   "name": "alpha-global-os",
   "version": "1.0.0",
   "scripts": {
-    "dev": "npx serve -l 3000"
+    "dev": "npx serve -l 3000 -s ."
   }
 }

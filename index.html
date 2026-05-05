@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alpha Global OS</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/lucide-static@0.321.0/font/lucide.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;700&display=swap');
+        
+        :root {
+            --neon-blue: #00f2fe;
+            --neon-purple: #4facfe;
+            --bg-dark: #000000;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .font-neon { font-family: 'Orbitron', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+        .gradient-text { background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .step-page { display: none; height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+        .active-step { display: flex; }
+
+        /* انیمیشن رادار برای چک کردن سن */
+        .radar { width: 150px; height: 150px; border: 2px solid var(--neon-blue); border-radius: 50%; position: relative; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+
+        /* دکمه‌های حرفه‌ای */
+        .btn-premium { background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%); color: black; font-weight: 900; border-radius: 15px; padding: 15px 30px; transition: all 0.3s; width: 100%; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-premium:active { transform: scale(0.95); box-shadow: 0 0 20px var(--neon-blue); }
+
+        /* تب بار پایین */
+        .nav-bar { position: fixed; bottom: 20px; left: 20px; right: 20px; height: 70px; border-radius: 25px; display: flex; justify-content: space-around; align-items: center; z-index: 1000; }
+    </style>
+</head>
+<body>
+
+    <!-- STEP 1: LOADING & AGE CHECK (Dogs Style) -->
+    <div id="step-1" class="step-page active-step">
+        <div class="radar mb-8"></div>
+        <h2 class="text-2xl font-neon gradient-text animateanimated animatefadeInUp">Checking Account Age...</h2>
+        <p class="text-gray-500 mt-4 italic">Verifying your Telegram legacy</p>
+    </div>
+
+    <!-- STEP 2: REWARD REVEAL -->
+    <div id="step-2" class="step-page">
+        <div class="text-6xl mb-6">🦴</div>
+        <h2 class="text-4xl font-black mb-2">YOU ARE A LEGEND!</h2>
+        <p class="text-gray-400 mb-8 leading-relaxed">Your account is <span id="years-count" class="text-white font-bold">5</span> years old. You've earned a special reward.</p>
+        <div class="glass p-6 rounded-3xl w-full mb-8">
+            <p class="text-xs text-gray-500 uppercase tracking-widest mb-2">Initial Reward</p>
+            <h1 class="text-5xl font-neon tracking-tighter" id="reward-amount">25,000</h1>
+        </div>
+        <button onclick="nextStep(3)" class="btn-premium">CONTINUE</button>
+    </div>
+
+    <!-- STEP 3: UNIQUE USERNAME CREATION -->
+    <div id="step-3" class="step-page">
+        <h2 class="text-3xl font-neon mb-4">CLAIM IDENTITY</h2>
+        <p class="text-gray-400 mb-8 text-sm">Choose your unique Global ID. <br>This cannot be changed.</p>
+
+<div class="w-full relative mb-10">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400 font-bold">test.</span>
+            <input type="text" id="username-input" placeholder="joker" class="w-full bg-white/5 border border-white/10 p-5 pl-14 rounded-2xl outline-none focus:border-cyan-400 text-xl font-bold transition-all">
+            <p id="username-error" class="text-red-500 text-xs mt-2 hidden">This username is already taken!</p>
+        </div>
+        
+        <button onclick="validateUsername()" class="btn-premium">CLAIM & START</button>
+    </div>
+
+    <!-- STEP 4: MAIN APP (THE HUB) -->
+    <div id="app-main" class="hidden flex-col h-screen">
+        <!-- Header -->
+        <div class="p-6 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-purple-600 p-[2px]">
+                    <div class="w-full h-full bg-black rounded-[14px] flex items-center justify-center">
+                        <span id="user-initials" class="font-black">A</span>
+                    </div>
+                </div>
+                <div>
+                    <p id="display-id" class="text-cyan-400 font-bold text-sm tracking-tighter">test.joker</p>
+                    <p class="text-[10px] text-gray-500 uppercase font-black">Elite Member</p>
+                </div>
+            </div>
+            <div class="glass px-4 py-2 rounded-xl border-cyan-500/30">
+                <p class="text-[10px] text-gray-400">RANK</p>
+                <p class="font-bold text-xs">#1,204</p>
+            </div>
+        </div>
+
+        <!-- Scrollable content -->
+        <div class="flex-1 overflow-y-auto px-6 pb-32">
+            <!-- Balance Card -->
+            <div class="text-center my-10">
+                <p class="text-gray-500 text-sm font-medium mb-2 uppercase tracking-[0.2em]">Alpha Balance</p>
+                <h1 id="main-balance" class="text-6xl font-neon tracking-tighter">0</h1>
+            </div>
+
+            <!-- Tapper (Advanced) -->
+            <div class="relative flex justify-center mb-12">
+                <div id="coin-btn" class="w-72 h-72 rounded-full border-[15px] border-white/5 flex items-center justify-center relative active:scale-90 transition-transform cursor-pointer shadow-[0_0_100px_rgba(0,242,254,0.1)]">
+                    <img src="https://cdn-icons-png.flaticon.com/512/8255/8255476.png" class="w-44 h-44 drop-shadow-2xl">
+                </div>
+            </div>
+
+            <!-- Energy & Stats -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="glass p-4 rounded-3xl">
+                    <p class="text-[10px] text-gray-500 mb-1 italic">ENERGY</p>
+                    <div class="flex items-center gap-2">
+                        <i class="lucide-zap text-yellow-400 w-4"></i>
+                        <span class="font-bold" id="energy-val">1000/1000</span>
+                    </div>
+                </div>
+                <div class="glass p-4 rounded-3xl">
+                    <p class="text-[10px] text-gray-500 mb-1 italic">MULTIPLIER</p>
+                    <div class="flex items-center gap-2">
+                        <i class="lucide-trending-up text-green-400 w-4"></i>
+                        <span class="font-bold">x2.4</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-bar glass">
+            <div class="flex flex-col items-center text-cyan-400"><i class="lucide-home"></i><span class="text-[9px] mt-1">HOME</span></div>
+            <div class="flex flex-col items-center text-gray-500"><i class="lucide-layout-grid"></i><span class="text-[9px] mt-1">TASKS</span></div>
+
+<div class="flex flex-col items-center text-gray-500"><i class="lucide-users"></i><span class="text-[9px] mt-1">FRENS</span></div>
+            <div class="flex flex-col items-center text-gray-500"><i class="lucide-wallet"></i><span class="text-[9px] mt-1">AIRDROP</span></div>
+        </nav>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        let state = {
+            step: 1,
+            balance: 0,
+            energy: 1000,
+            username: ""
+        };
+
+        // ۱. سناریو چک کردن سن تلگرام (شبیه‌سازی حرفه‌ای بر اساس ID)
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const userId = tg.initDataUnsafe.user?.id || 500000000;
+                // هرچه آی‌دی کوچک‌تر باشد، اکانت قدیمی‌تر است (فرمول حدودی)
+                const ageYears = Math.max(1, Math.floor(15 - (userId / 100000000)));
+                const reward = ageYears * 5000;
+                
+                document.getElementById('years-count').innerText = ageYears;
+                document.getElementById('reward-amount').innerText = reward.toLocaleString();
+                state.balance = reward;
+                
+                nextStep(2);
+            }, 3000); // ۳ ثانیه زمان برای حس کردن "چک شدن سن"
+        });
+
+        function nextStep(s) {
+            document.querySelectorAll('.step-page').forEach(p => p.classList.remove('active-step'));
+            document.getElementById(step-${s}).classList.add('active-step');
+            tg.HapticFeedback.impactOccurred('medium');
+        }
+
+        // ۲. ولیدیشن یوزرنیم اختصاصی
+        function validateUsername() {
+            const input = document.getElementById('username-input').value.trim().toLowerCase();
+            const errorElement = document.getElementById('username-error');
+            
+            if(input.length < 3) {
+                alert("Username too short!");
+                return;
+            }
+
+            // در یک پروژه واقعی اینجا یک ریکوئست به دیتابیس می‌رود
+            // برای تست: اگر یوزرنیم "admin" باشد خطا بده
+            if(input === "admin" || input === "test") {
+                errorElement.classList.remove('hidden');
+                tg.HapticFeedback.notificationOccurred('error');
+            } else {
+                state.username = "test." + input;
+                document.getElementById('display-id').innerText = state.username;
+                document.getElementById('user-initials').innerText = input[0].toUpperCase();
+                startApp();
+            }
+        }
+
+        // ۳. شروع برنامه اصلی
+        function startApp() {
+            document.querySelectorAll('.step-page').forEach(p => p.classList.remove('active-step'));
+            document.getElementById('app-main').classList.remove('hidden');
+            document.getElementById('app-main').classList.add('animateanimated', 'animatefadeIn');
+            document.getElementById('main-balance').innerText = state.balance.toLocaleString();
+            
+            tg.HapticFeedback.notificationOccurred('success');
+        }
+
+        // ۴. منطق تپ کردن (Multi-touch)
+        document.getElementById('coin-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            Array.from(e.changedTouches).forEach(touch => {
+                if(state.energy > 0) {
+                    state.balance += 1;
+                    state.energy -= 1;
+                    updateMainUI();
+                    createTapAnim(touch.clientX, touch.clientY);
+                    tg.HapticFeedback.impactOccurred('light');
+                }
+            });
+        });
+
+        function updateMainUI() {
+            document.getElementById('main-balance').innerText = state.balance.toLocaleString();
+            document.getElementById('energy-val').innerText = ${state.energy}/1000;
+        }
+
+function createTapAnim(x, y) {
+            const el = document.createElement('div');
+            el.className = 'absolute text-2xl font-black text-cyan-400 pointer-events-none animateanimated animatefadeOutUp';
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            el.innerText = "+1";
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+    </script>
+</body>
+</html>
